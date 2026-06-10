@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Chỉnh sửa Người dùng — Health Tracker Admin</title>
+    <link rel="stylesheet" th:href="@{/admin/admin.css}"/>
+    <style>
+        .edit-form-card { max-width: 680px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-section-title {
+            font-size: 12px; font-weight: 700; color: #94a3b8;
+            text-transform: uppercase; letter-spacing: 1px;
+            margin: 24px 0 14px; padding-bottom: 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .role-checkboxes { display: flex; gap: 14px; flex-wrap: wrap; }
+        .role-checkbox-item {
+            display: flex; align-items: center; gap: 8px;
+            padding: 10px 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all .2s;
+            font-size: 14px; font-weight: 500;
+        }
+        .role-checkbox-item:has(input:checked) {
+            border-color: #3b82f6;
+            background: rgba(59,130,246,.06);
+            color: #2563eb;
+        }
+        .role-checkbox-item input { accent-color: #3b82f6; width: 16px; height: 16px; }
+        .password-hint { font-size: 12px; color: #94a3b8; margin-top: 5px; }
+        .btn-row { display: flex; gap: 12px; margin-top: 28px; }
+        .btn-secondary {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 10px 20px; border-radius: 8px;
+            font-size: 14px; font-weight: 600;
+            border: 1.5px solid #e2e8f0;
+            background: #fff; color: #64748b;
+            text-decoration: none; cursor: pointer;
+            transition: all .2s;
+        }
+        .btn-secondary:hover { background: #f8fafc; border-color: #cbd5e1; }
+        .btn-save {
+            padding: 10px 28px; background: #3b82f6; color: #fff;
+            border: none; border-radius: 8px;
+            font-size: 14px; font-weight: 700; cursor: pointer;
+            transition: all .2s;
+        }
+        .btn-save:hover { background: #2563eb; transform: translateY(-1px); }
+        .user-header {
+            display: flex; align-items: center; gap: 16px;
+            padding: 20px 24px; background: #f8fafc;
+            border-radius: 12px; margin-bottom: 8px;
+        }
+        .user-header-avatar {
+            width: 56px; height: 56px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; font-weight: 700; color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ─── SIDEBAR ─────────────────────────────────────────────── -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-icon">💪</div>
+        <h2>Health Tracker</h2>
+        <p>Admin Panel</p>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-title">Tổng quan</div>
+        <a th:href="@{/admin/dashboard}" class="nav-item">
+            <span class="nav-icon">📊</span><span>Dashboard</span>
+        </a>
+        <div class="nav-section-title">Quản lý</div>
+        <a th:href="@{/admin/users}" class="nav-item active">
+            <span class="nav-icon">👥</span><span>Người dùng</span>
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="admin-info">
+            <div class="admin-avatar">👤</div>
+            <div>
+                <div class="admin-name" th:text="${adminEmail}">admin@example.com</div>
+                <div class="admin-role">Quản trị viên</div>
+            </div>
+        </div>
+        <a th:href="@{/admin/logout}" class="logout-btn">
+            <span>🚪</span><span>Đăng xuất</span>
+        </a>
+    </div>
+</aside>
+
+<!-- ─── MAIN CONTENT ──────────────────────────────────────────── -->
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <div class="topbar-title">Chỉnh sửa Người dùng</div>
+            <div class="topbar-subtitle">
+                Cập nhật thông tin tài khoản
+                <strong th:text="${'#' + editUser.id}"></strong>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <a th:href="@{/admin/users}" class="btn btn-primary btn-sm">← Quay lại danh sách</a>
+        </div>
+    </div>
+
+    <div class="page-body">
+        <div class="card edit-form-card">
+            <div class="card-body">
+
+                <!-- User Header Info -->
+                <div class="user-header">
+                    <div class="user-header-avatar"
+                         th:text="${#strings.substring(editUser.email, 0, 1).toUpperCase()}">A</div>
+                    <div>
+                        <div style="font-weight:700; font-size:16px;" th:text="${editUser.name != null ? editUser.name : 'Chưa cập nhật'}">Tên</div>
+                        <div style="color:#64748b; font-size:13px;" th:text="${editUser.email}">email</div>
+                        <div style="margin-top:6px;">
+                            <span th:each="role : ${editUser.roles}"
+                                  th:text="${role.name}"
+                                  th:class="${role.name == 'ADMIN'} ? 'badge badge-red' : 'badge badge-blue'">ROLE</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit Form -->
+                <form th:action="@{/admin/users/{id}/edit(id=${editUser.id})}" method="post">
+
+                    <div class="form-section-title">📋 Thông tin cơ bản</div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="name">Tên hiển thị</label>
+                            <input id="name" class="form-input" type="text" name="name"
+                                   th:value="${editUser.name}" placeholder="Nhập tên..." required/>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="email">Email</label>
+                            <input id="email" class="form-input" type="email" name="email"
+                                   th:value="${editUser.email}" placeholder="email@example.com" required/>
+                        </div>
+                    </div>
+
+                    <div class="form-section-title">🔒 Đổi mật khẩu</div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="newPassword">Mật khẩu mới</label>
+                        <input id="newPassword" class="form-input" type="password" name="newPassword"
+                               placeholder="Để trống nếu không muốn đổi mật khẩu"/>
+                        <p class="password-hint">⚠️ Chỉ điền nếu muốn thay đổi mật khẩu. Để trống để giữ nguyên.</p>
+                    </div>
+
+                    <div class="form-section-title">🛡️ Phân quyền</div>
+
+                    <div class="form-group">
+                        <label class="form-label">Vai trò (Roles)</label>
+                        <div class="role-checkboxes">
+                            <label class="role-checkbox-item"
+                                   th:each="role : ${allRoles}">
+                                <input type="checkbox"
+                                       name="roles"
+                                       th:value="${role.name}"
+                                       th:checked="${userRoleNames.contains(role.name)}"/>
+                                <span th:text="${role.name == 'ADMIN'} ? '🛡️ ADMIN' : '👤 ' + ${role.name}">ROLE</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button type="submit" class="btn-save">💾 Lưu thay đổi</button>
+                        <a th:href="@{/admin/users}" class="btn-secondary">✕ Hủy bỏ</a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
