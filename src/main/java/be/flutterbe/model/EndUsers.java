@@ -19,23 +19,23 @@ public class EndUsers {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
     @Nationalized
-    @Column(unique = true, name = "full_name", length = 50, nullable = false)
+    @Column(name = "full_name", length = 50, nullable = false)
     String fullName;
-    @Column(unique = true, name = "age",  nullable = false)
+    @Column(name = "age")
     Integer age;
-    @Column(unique = true, name = "blood_type",length = 5,  nullable = false)
+    @Column(name = "blood_type",length = 5)
 
     String bloodType;
-    @Column(unique = true, name = "weight",  nullable = false)
+    @Column(name = "weight")
 @Nationalized
     Double weight;
-    @Column(unique = true, name = "gender",  nullable = false)
+    @Column(name = "gender")
 
     String gender;
-    @Column(unique = true, name = "height", length = 5, nullable = false)
+    @Column(name = "height", length = 5)
 
     Double height;
-    @Column(unique = true, name = "dateofbirth",  nullable = false)
+    @Column(name = "dateofbirth")
 
     LocalDate birthDate;
     @Column(name = "avatar", length = 255)
